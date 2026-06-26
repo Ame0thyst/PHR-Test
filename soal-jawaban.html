@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulasi CBT TPA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary: #007bff;
+      --primary-dark: #0056b3;
+      --bg: #f5f9ff;
+      --border: #d9e2f3;
+      --text: #333;
+      --muted: #777;
+      --danger: #e53935;
+
+      --green: #43a047;
+      --green-light: #e8f5e9;
+      --red: #e53935;
+      --red-light: #ffebee;
+      --grey-light: #eceff1;
+      --blue-soft: #e3f2fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: #e5edf8;
+      color: var(--text);
+    }
+
+    .cbt-container {
+      max-width: 1200px;
+      margin: 20px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 80vh;
+    }
+
+    /* TOP BAR */
+    .topbar-center {
+      flex: 1;
+      text-align: center;
+      padding: 0 15px;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+    
+    @media (max-width: 768px) {
+      .header-title {
+        font-size: 18px;
+      }
+    }
+
+    .cbt-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: #f3f6fb;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .preview-box {
+      width: 150px;
+      height: 80px;
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+    }
+
+    .preview-box.small {
+      width: 150px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .timer {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .btn-submit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-submit-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    /* MAIN LAYOUT */
+
+    .cbt-main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .cbt-question-panel {
+      padding: 20px 24px;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .cbt-sidebar {
+      padding: 20px 20px;
+      background: #fff;
+    }
+
+    /* QUESTION HEADER */
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .question-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    .question-nav-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-nav {
+      min-width: 110px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-nav.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    /* QUESTION CARD */
+
+    .question-card {
+      position: relative;
+      background: #fafdff;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 18px 20px 24px;
+      min-height: 340px;
+      overflow: hidden;
+    }
+
+    .question-watermark {
+      position: absolute;
+      right: 30px;
+      bottom: 10px;
+      font-size: 120px;
+      font-weight: 700;
+      color: rgba(200, 220, 250, 0.75);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .question-text {
+      margin-bottom: 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      max-width: 90%;
+    }
+
+    .options-list {
+      margin-top: 6px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .option-item input[type="radio"] {
+      margin-top: 3px;
+      cursor: pointer;
+    }
+
+    .option-label {
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar-title {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .question-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      background: #f6f8fc;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .question-number.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .question-number.answered {
+      background: #c8e6c9;
+      border-color: #66bb6a;
+      color: #1b5e20;
+    }
+
+    .legend {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .legend-color.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+    }
+
+    .legend-color.answered {
+      background: #c8e6c9;
+      border-color: #66bb6a;
+    }
+
+    .legend-color.unanswered {
+      background: #f6f8fc;
+    }
+
+    /* OVERLAY (ketentuan & hasil) */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .start-card,
+    .result-card {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 960px;
+      width: 92%;
+      max-height: 90vh;
+      padding: 24px 26px;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .start-card h2,
+    .result-card h2 {
+      margin-bottom: 12px;
+    }
+
+    .start-card ol {
+      margin-left: 18px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .start-card li + li {
+      margin-top: 4px;
+    }
+
+    .start-card ul {
+      margin-left: 18px;
+      margin-top: 4px;
+    }
+
+    .btn-start {
+      margin-top: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-start:hover {
+      background: var(--primary-dark);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .result-question {
+      border-bottom: 1px solid #eee;
+      padding: 10px 0 12px;
+      font-size: 14px;
+    }
+
+    .result-question:last-child {
+      border-bottom: none;
+    }
+
+    .result-options {
+      margin: 6px 0 6px 18px;
+    }
+
+    .result-options li {
+      margin-bottom: 2px;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge.correct {
+      background: #c8e6c9;
+      color: #1b5e20;
+    }
+
+    .badge.wrong {
+      background: #ffcdd2;
+      color: #b71c1c;
+    }
+
+    .badge.empty {
+      background: #eeeeee;
+      color: #555;
+    }
+
+    .answer-highlight {
+      font-weight: 600;
+    }
+
+    /* ---- RINGKASAN SKOR & GRAFIK ---- */
+
+    .summary-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .score-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 8px solid var(--green);
+      background: var(--green-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .score-main {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 14px;
+      color: #2e7d32;
+      margin-top: 4px;
+    }
+
+    .score-sub {
+      font-size: 11px;
+      color: #4caf50;
+      margin-top: 2px;
+    }
+
+    .summary-counts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 230px;
+    }
+
+    .count-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .count-pill.correct {
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    .count-pill.wrong {
+      background: var(--red-light);
+      color: var(--red);
+    }
+
+    .count-pill.empty {
+      background: var(--grey-light);
+      color: #455a64;
+    }
+
+    .count-pill span.value {
+      font-size: 16px;
+    }
+
+    .summary-note {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .summary-subtitle {
+      margin-top: 16px;
+      margin-bottom: 4px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .summary-subdesc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .summary-section-stats {
+      margin-top: 6px;
+    }
+
+    .section-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .section-bar-label {
+      width: 150px;
+      font-weight: 500;
+    }
+
+    .section-bar-track {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      overflow: hidden;
+    }
+
+    .section-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .section-bar-value {
+      width: 100px;
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .summary-btn-row {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .cbt-main {
+        grid-template-columns: 1fr;
+      }
+      .cbt-question-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .cbt-topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .topbar-right {
+        justify-content: space-between;
+      }
+
+      .question-title {
+        font-size: 18px;
+      }
+
+      .question-watermark {
+        font-size: 80px;
+        right: 10px;
+      }
+
+      .section-bar-label {
+        width: 110px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cbt-container">
+    <!-- TOP BAR -->
+    <div class="cbt-topbar">
+      <div class="topbar-left">
+        <div class="preview-box">
+          Kamera
+        </div>
+        <div class="preview-box small">
+          Screen Share
+        </div>
+      </div>
+      <div class="topbar-center">
+        <h1 class="header-title">Tes Potensial Akademik (TPA) <br>PT. Pertamina Hulu Rokan</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="timer" id="timer">01 : 00 : 00</div>
+        <button class="btn-submit" id="submitBtn">
+          <span class="btn-submit-icon">!</span>
+          <span>Submit Ujian</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="cbt-main">
+      <!-- QUESTION PANEL -->
+      <div class="cbt-question-panel">
+        <div class="question-header">
+          <div class="question-title" id="questionTitle">Soal #1</div>
+          <div class="question-nav-buttons">
+            <button class="btn-nav" id="prevBtn">Sebelumnya</button>
+            <button class="btn-nav primary" id="nextBtn">Selanjutnya</button>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="question-text" id="questionText"></div>
+          <div class="options-list" id="optionsList">
+            <!-- opsi diisi via JS -->
+          </div>
+
+          <div class="question-watermark" id="watermark">01</div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="cbt-sidebar">
+        <div class="sidebar-title">Nomor Soal</div>
+        <div class="question-grid" id="questionGrid">
+          <!-- tombol nomor soal via JS -->
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-color active"></div>
+            <span>Soal aktif</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color answered"></div>
+            <span>Sudah dijawab</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color unanswered"></div>
+            <span>Belum dijawab</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- OVERLAY KETENTUAN UMUM -->
+  <div id="startOverlay" class="overlay">
+    <div class="start-card">
+      <h2>Ketentuan Umum Ujian TPA Online</h2>
+      <ol>
+        <li>Waktu pelaksanaan ujian adalah Waktu Indonesia Barat (WIB). Bagi Saudara/i yang berada di luar wilayah WIB, mohon menyesuaikan waktu.</li>
+        <li>Saudara/i <strong>WAJIB</strong> menggunakan perangkat Laptop/Komputer (tidak boleh menggunakan Smartphone).</li>
+        <li>Ujian hanya dapat dilaksanakan dengan menggunakan browser Google Chrome dan terhubung jaringan internet yang stabil.</li>
+        <li>
+          Spesifikasi minimum PC/Laptop:
+          <ul>
+            <li>Prosesor : Intel i3 atau setara</li>
+            <li>Memori : Minimal 4 GB</li>
+            <li>Memiliki webcam/camera</li>
+          </ul>
+        </li>
+        <li>Ujian akan membutuhkan akses webcam/camera dan share screen.</li>
+        <li>Saat ujian berlangsung, Saudara/i dilarang menutup browser pada Laptop/Komputer.</li>
+        <li>Saudara/i dapat melakukan login menggunakan email yang digunakan saat melakukan pendaftaran.</li>
+        <li>Saudara/i hanya dapat memulai ujian pada jadwal yang telah ditentukan, yaitu waktu mulai sampai dengan waktu berakhir.</li>
+        <li>Saudara/i wajib mempersiapkan perangkat ujian 15 (lima belas) menit sebelum waktu yang ditetapkan.</li>
+        <li>Materi Ujian terdiri dari materi numerik, penalaran, spasial, verbal dan bahasa Inggris, pengetahuan dasar Ms.Office dan Email berbentuk pilihan ganda dengan waktu pengerjaan <strong>60 menit</strong>.</li>
+        <li>Apabila waktu pelaksanaan ujian Anda sudah habis, maka secara otomatis ujian yang sedang Anda kerjakan akan tertutup.</li>
+        <li>Sistem penilaian tidak menggunakan sistem minus poin dan hanya jawaban yang benar yang akan dihitung poin.</li>
+      </ol>
+     <button id="startBtn" class="btn-start">
+        Saya telah membaca dan siap mengikuti ujian
+      </button>
+    </div>
+  </div>
+
+  <!-- OVERLAY RINGKASAN HASIL (DENGAN GRAFIK) -->
+  <div id="summaryOverlay" class="overlay hidden">
+    <div class="result-card">
+      <h2>Rekap Hasil Ujian TPA</h2>
+
+      <div class="summary-top">
+        <!-- SCORE BIG CIRCLE -->
+        <div class="score-circle">
+          <div class="score-main" id="summaryScore">0</div>
+          <div class="score-label">Skor</div>
+          <div class="score-sub">dari 100</div>
+        </div>
+
+        <!-- COUNTS -->
+        <div class="summary-counts">
+          <div class="count-pill correct">
+            <span>Benar</span>
+            <span class="value" id="summaryCorrect">0</span>
+          </div>
+          <div class="count-pill wrong">
+            <span>Salah</span>
+            <span class="value" id="summaryWrong">0</span>
+          </div>
+          <div class="count-pill empty">
+            <span>Kosong</span>
+            <span class="value" id="summaryEmpty">0</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="summary-note" id="summaryNote"></p>
+
+      <h3 class="summary-subtitle">Kekuatan & Area Pengembangan</h3>
+      <p class="summary-subdesc">
+        Grafik berikut menunjukkan persentase jawaban benar pada setiap subtes. Semakin panjang bar, semakin kuat kemampuanmu pada area tersebut.
+      </p>
+
+      <div id="summarySectionStats" class="summary-section-stats">
+        <!-- diisi via JS -->
+      </div>
+
+      <div class="summary-btn-row">
+        <button id="reviewBtn" class="btn-nav primary">Review Soal</button>
+        <button id="summaryPrintBtn" class="btn-nav">Cetak</button>
+        <button id="summaryCloseBtn" class="btn-nav">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY HASIL & PEMBAHASAN DETAIL -->
+  <div id="resultOverlay" class="overlay hidden">
+    <div class="result-card">
+      <h2>Hasil &amp; Pembahasan Ujian TPA</h2>
+      <p><strong>Skor:</strong> <span id="resultScore">0 / 100</span></p>
+      <p id="resultSummary" style="margin-bottom:8px;font-size:14px;"></p>
+      <hr />
+      <div id="resultContent" style="margin-top:8px;"></div>
+      <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+        <button id="printResultBtn" class="btn-nav">Cetak</button>
+        <button id="closeResultBtn" class="btn-nav primary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ------------ DATA 100 SOAL (BARU) ------------ */
+    const questions = [
+      /* A. TES NUMERIK (1–20) */
+      {
+        id: 1,
+        text: "Deret: 3, 6, 12, 24, ...",
+        options: ["36", "40", "48", "50", "60"],
+        correctIndex: 2,
+        explanation: `Dikali 2.`
+      },
+      {
+        id: 2,
+        text: "Deret: 2, 5, 9, 14, 20, ...",
+        options: ["25", "26", "27", "28", "29"],
+        correctIndex: 2,
+        explanation: `Selisih +3, +4, +5, +6 → berikutnya +7.`
+      },
+      {
+        id: 3,
+        text: "15% dari 320 adalah ...",
+        options: ["32", "40", "48", "50", "64"],
+        correctIndex: 2,
+        explanation: `0,15 × 320 = 48.`
+      },
+      {
+        id: 4,
+        text: "Jika 5x + 10 = 60, maka x = ...",
+        options: ["8", "9", "10", "11", "12"],
+        correctIndex: 2,
+        explanation: `5x = 50 → x = 10.`
+      },
+      {
+        id: 5,
+        text: "Perbandingan A:B = 7:9. Jika A = 28, maka B = ...",
+        options: ["32", "34", "36", "38", "40"],
+        correctIndex: 2,
+        explanation: `A=28 berarti 7 bagian=28 → 1 bagian=4 → B=9×4=36.`
+      },
+      {
+        id: 6,
+        text: "Rata-rata dari 14, 18, 22, 26 adalah ...",
+        options: ["18", "19", "20", "21", "22"],
+        correctIndex: 2,
+        explanation: `Jumlah 80/4=20.`
+      },
+      {
+        id: 7,
+        text: "3/8 dari 400 adalah ...",
+        options: ["120", "140", "150", "160", "180"],
+        correctIndex: 2,
+        explanation: `3/8 × 400 = 150.`
+      },
+      {
+        id: 8,
+        text: "Hasil 96 ÷ 8 + 7 = ...",
+        options: ["17", "18", "19", "20", "21"],
+        correctIndex: 2,
+        explanation: `96/8=12 → 12+7=19.`
+      },
+      {
+        id: 9,
+        text: "Jika 2a – 5 = 17, maka 3a + 1 = ...",
+        options: ["31", "32", "33", "34", "35"],
+        correctIndex: 3,
+        explanation: `2a=22 → a=11 → 3a+1=34.`
+      },
+      {
+        id: 10,
+        text: "Sebuah harga Rp250.000 naik 8%. Harga baru ...",
+        options: ["265.000", "268.000", "270.000", "272.000", "275.000"],
+        correctIndex: 2,
+        explanation: `0,08 × 250.000 = 20.000 → Harga baru = 270.000.`
+      },
+      {
+        id: 11,
+        text: "Jumlah bilangan ganjil 1 sampai 19 adalah ...",
+        options: ["81", "90", "95", "100", "110"],
+        correctIndex: 3,
+        explanation: `Ada 10 bilangan ganjil → jumlah = 10² = 100.`
+      },
+      {
+        id: 12,
+        text: "0,125 dalam bentuk pecahan sederhana ...",
+        options: ["1/2", "1/4", "1/6", "1/8", "1/10"],
+        correctIndex: 3,
+        explanation: `0,125 = 125/1000 = 1/8.`
+      },
+      {
+        id: 13,
+        text: "Deret: 10, 9, 7, 4, 0, ...",
+        options: ["-3", "-4", "-5", "-6", "-7"],
+        correctIndex: 2,
+        explanation: `Selisih -1, -2, -3, -4 → berikutnya -5 (0 - 5 = -5).`
+      },
+      {
+        id: 14,
+        text: "Jika sebuah pekerjaan selesai oleh 4 orang dalam 12 hari, maka 6 orang menyelesaikannya dalam ...",
+        options: ["6 hari", "7 hari", "8 hari", "9 hari", "10 hari"],
+        correctIndex: 2,
+        explanation: `Perbandingan berbalik nilai: 4×12=48 → 48/6=8 hari.`
+      },
+      {
+        id: 15,
+        text: "Hasil dari 7² – 5² adalah ...",
+        options: ["12", "20", "24", "30", "49"],
+        correctIndex: 2,
+        explanation: `49 – 25 = 24.`
+      },
+      {
+        id: 16,
+        text: "Median dari 3, 8, 10, 12, 15 adalah ...",
+        options: ["8", "9", "10", "11", "12"],
+        correctIndex: 2,
+        explanation: `Nilai tengah dari data terurut = 10.`
+      },
+      {
+        id: 17,
+        text: "Jika x:y = 2:3 dan y = 27, maka x = ...",
+        options: ["16", "18", "20", "22", "24"],
+        correctIndex: 1,
+        explanation: `3 bagian = 27 → 1 bagian = 9 → x = 2×9 = 18.`
+      },
+      {
+        id: 18,
+        text: "Peluang mengambil angka genap dari {1,2,3,4,5,6,7,8,9,10} adalah ...",
+        options: ["1/5", "2/5", "1/2", "3/5", "4/5"],
+        correctIndex: 2,
+        explanation: `Genap ada 5 (2,4,6,8,10) dari 10 → 5/10 = 1/2.`
+      },
+      {
+        id: 19,
+        text: "240.000 didiskon 12%. Harga setelah diskon ...",
+        options: ["200.000", "210.000", "211.200", "212.000", "214.000"],
+        correctIndex: 2,
+        explanation: `Diskon = 28.800 → 240.000 – 28.800 = 211.200.`
+      },
+      {
+        id: 20,
+        text: "Hasil dari (18 + 6) × 2 – 10 = ...",
+        options: ["30", "34", "38", "42", "46"],
+        correctIndex: 2,
+        explanation: `24 × 2 = 48 → 48 – 10 = 38.`
+      },
+
+      /* B. PENALARAN LOGIS (21–40) */
+      {
+        id: 21,
+        text: "Semua peserta magang wajib mengikuti orientasi. Rina peserta magang. Kesimpulan:",
+        options: ["Rina tidak wajib orientasi", "Rina wajib orientasi", "Rina mungkin orientasi", "Rina kepala orientasi", "Orientasi tidak wajib"],
+        correctIndex: 1,
+        explanation: `Silogisme langsung: Semua A=B, C=A, maka C=B.`
+      },
+      {
+        id: 22,
+        text: "Jika jaringan stabil maka rapat online lancar. Rapat online tidak lancar.",
+        options: ["Jaringan stabil", "Jaringan tidak stabil", "Jaringan sangat cepat", "Rapat tatap muka", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Modus tollens: Jika P→Q, dan ~Q, maka ~P.`
+      },
+      {
+        id: 23,
+        text: "Semua staf HR memahami SOP. Sebagian pegawai memahami SOP.",
+        options: ["Semua pegawai staf HR", "Sebagian pegawai staf HR", "Sebagian pemahaman SOP bukan HR", "Semua pemahaman SOP adalah HR", "Tidak ada HR"],
+        correctIndex: 2,
+        explanation: `Premis kedua tidak menyatakan bahwa yang paham SOP pasti HR, jadi sebagian yang paham mungkin bukan HR.`
+      },
+      {
+        id: 24,
+        text: "Tidak ada laporan tanpa data pendukung. Laporan A memiliki data pendukung.",
+        options: ["Laporan A valid", "Laporan A pasti ada", "Laporan A tidak ada", "Data pendukung tidak perlu", "Tidak dapat disimpulkan"],
+        correctIndex: 4,
+        explanation: `Memiliki data pendukung adalah syarat perlu, tapi memiliki data saja belum tentu disebut laporan (tidak dapat disimpulkan).`
+      },
+      {
+        id: 25,
+        text: "Jika pelatihan diikuti maka sertifikat diberikan. Dodi mendapat sertifikat.",
+        options: ["Dodi pasti ikut pelatihan", "Dodi mungkin ikut pelatihan", "Dodi tidak ikut pelatihan", "Sertifikat tidak terkait pelatihan", "Pelatihan dibatalkan"],
+        correctIndex: 1,
+        explanation: `Dari Q (akibat) tidak bisa memastikan P (sebab), karena sertifikat bisa dari sumber lain. Jawabannya "Mungkin".`
+      },
+      {
+        id: 26,
+        text: "Semua email resmi ditandatangani digital. Email X tidak ditandatangani digital.",
+        options: ["Email X resmi", "Email X bukan resmi", "Email X pasti spam", "Semua email tidak resmi", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Kontraposisi: Jika resmi → tanda tangan. Tidak tanda tangan → tidak resmi.`
+      },
+      {
+        id: 27,
+        text: "Sebagian peserta tes numerik juga kuat verbal.",
+        options: ["Semua peserta kuat verbal", "Ada peserta yang kuat verbal", "Tidak ada yang kuat verbal", "Verbal lebih mudah", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Kata "Sebagian" berarti minimal "Ada satu".`
+      },
+      {
+        id: 28,
+        text: "Jika target tercapai maka evaluasi dipercepat. Target tercapai.",
+        options: ["Evaluasi dipercepat", "Evaluasi ditunda", "Target diturunkan", "Tidak dapat disimpulkan", "Evaluasi dibatalkan"],
+        correctIndex: 0,
+        explanation: `Modus ponens: Jika P→Q, dan P terjadi, maka Q terjadi.`
+      },
+      {
+        id: 29,
+        text: "Semua ruang arsip terkunci. Ruang B adalah ruang arsip.",
+        options: ["Ruang B terbuka", "Ruang B terkunci", "Ruang B ruang rapat", "Ruang B digital", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Silogisme langsung.`
+      },
+      {
+        id: 30,
+        text: "Beberapa staf IT adalah peserta magang. Tidak ada peserta magang yang senior.",
+        options: ["Semua staf IT junior", "Beberapa staf IT tidak senior", "Semua staf IT senior", "Magang tidak boleh IT", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Ada staf IT yang magang, dan magang itu tidak senior. Maka ada staf IT yang tidak senior.`
+      },
+      {
+        id: 31,
+        text: "Jika file rahasia bocor maka audit dilakukan. Audit dilakukan.",
+        options: ["File rahasia bocor", "File rahasia tidak bocor", "File rahasia mungkin bocor", "Audit tidak penting", "Tidak dapat disimpulkan"],
+        correctIndex: 2,
+        explanation: `Akibat (audit) terjadi, belum tentu sebabnya satu (file bocor). Bisa jadi karena sebab lain.`
+      },
+      {
+        id: 32,
+        text: "Semua peserta yang lolos administrasi mengikuti tes tahap 1. Santi tidak mengikuti tes tahap 1.",
+        options: ["Santi lolos administrasi", "Santi tidak lolos administrasi", "Santi pasti sakit", "Tes tahap 1 dibatalkan", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Kontraposisi: Jika lolos → ikut tes. Tidak ikut tes → tidak lolos.`
+      },
+      {
+        id: 33,
+        text: "Tidak ada rapat tanpa undangan. Rapat X berlangsung.",
+        options: ["Undangan rapat X ada", "Undangan rapat X tidak ada", "Rapat X ilegal", "Tidak dapat disimpulkan", "Rapat X online"],
+        correctIndex: 0,
+        explanation: `Jika rapat ada, syarat mutlaknya (undangan) harus ada.`
+      },
+      {
+        id: 34,
+        text: "Semua pengajuan cuti harus disetujui atasan. Pengajuan cuti Budi tidak disetujui.",
+        options: ["Budi tidak mengajukan cuti", "Atasan salah", "Budi mengajukan cuti tetapi ditolak", "Semua cuti ditolak", "Tidak dapat disimpulkan"],
+        correctIndex: 4,
+        explanation: `"Harus disetujui" adalah aturan normatif, bukan premis sebab-akibat yang menyimpulkan status pengajuan Budi secara logika formal.`
+      },
+      {
+        id: 35,
+        text: "Semua data valid melewati verifikasi. Data Y melewati verifikasi.",
+        options: ["Data Y pasti valid", "Data Y mungkin valid", "Data Y tidak valid", "Verifikasi tidak perlu", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Melewati verifikasi adalah syarat perlu, bukan syarat cukup untuk disebut valid (bisa saja data sampah tapi lolos sistem).`
+      },
+      {
+        id: 36,
+        text: "Jika sistem aman maka akses dibatasi. Akses dibatasi.",
+        options: ["Sistem aman", "Sistem mungkin aman", "Sistem tidak aman", "Akses bebas", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Sama seperti no 25 dan 31. Akibat terjadi, sebab "mungkin" terjadi.`
+      },
+      {
+        id: 37,
+        text: "Semua pegawai tetap mendapat BPJS. Tono mendapat BPJS.",
+        options: ["Tono pegawai tetap", "Tono mungkin pegawai tetap", "Tono bukan pegawai", "BPJS tidak wajib", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Bisa saja pegawai kontrak juga dapat BPJS.`
+      },
+      {
+        id: 38,
+        text: "Beberapa peserta tes bahasa Inggris juga kuat numerik.",
+        options: ["Ada peserta kuat di dua bidang", "Semua peserta kuat di dua bidang", "Tidak ada yang kuat numerik", "Inggris tidak penting", "Tidak dapat disimpulkan"],
+        correctIndex: 0,
+        explanation: `"Beberapa" menyatakan eksistensi (ada).`
+      },
+      {
+        id: 39,
+        text: "Jika email penting maka diberi label “Urgent”. Email Z tidak berlabel “Urgent”.",
+        options: ["Email Z penting", "Email Z tidak penting", "Email Z mungkin tidak penting", "Semua label salah", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `Modus tollens/kontraposisi: Jika penting → berlabel “Urgent”. Tidak berlabel “Urgent” → tidak penting.`
+      },
+      {
+        id: 40,
+        text: "Semua SOP baru disosialisasikan. SOP K disosialisasikan.",
+        options: ["SOP K pasti baru", "SOP K mungkin baru", "SOP K lama", "Sosialisasi tidak perlu", "Tidak dapat disimpulkan"],
+        correctIndex: 1,
+        explanation: `SOP lama juga bisa disosialisasikan, jadi "mungkin".`
+      },
+
+      /* C. SPASIAL / RUANG (41–60) */
+      {
+        id: 41,
+        text: "Kubus memiliki ... sisi.",
+        options: ["4", "5", "6", "8", "12"],
+        correctIndex: 2,
+        explanation: `Kubus memiliki 6 sisi persegi.`
+      },
+      {
+        id: 42,
+        text: "Balok memiliki ... titik sudut.",
+        options: ["6", "8", "10", "12", "14"],
+        correctIndex: 1,
+        explanation: `Balok memiliki 8 titik sudut.`
+      },
+      {
+        id: 43,
+        text: "Jika sebuah segitiga diputar 120°, bentuknya ...",
+        options: ["Berubah ukuran", "Tetap sama bentuk", "Menjadi persegi", "Hilang", "Tidak dapat ditentukan"],
+        correctIndex: 1,
+        explanation: `Rotasi tidak mengubah bentuk ataupun ukuran objek.`
+      },
+      {
+        id: 44,
+        text: "Arah: Timur → Selatan → Barat → Utara adalah rotasi ... tiap langkah.",
+        options: ["45°", "60°", "90°", "120°", "180°"],
+        correctIndex: 2,
+        explanation: `Perpindahan antar mata angin utama adalah 90°.`
+      },
+      {
+        id: 45,
+        text: "Pola warna: Hijau, Kuning, Merah, Hijau, Kuning, Merah, ... Warna ke-8?",
+        options: ["Hijau", "Kuning", "Merah", "Biru", "Putih"],
+        correctIndex: 1,
+        explanation: `Periode 3 warna. 8 mod 3 = 2. Urutan ke-2 adalah Kuning.`
+      },
+      {
+        id: 46,
+        text: "Seorang berjalan 4 langkah utara, 4 timur, 4 selatan. Posisi akhir ...",
+        options: ["4 timur", "4 barat", "4 utara", "Kembali awal", "2 timur"],
+        correctIndex: 0,
+        explanation: `Utara 4 dan Selatan 4 saling menghapus. Tersisa 4 Timur.`
+      },
+      {
+        id: 47,
+        text: "Kubus dicat seluruh permukaan, dipotong 27 kubus kecil (3×3×3). Kubus kecil dengan 3 sisi berwarna berjumlah ...",
+        options: ["4", "6", "8", "10", "12"],
+        correctIndex: 2,
+        explanation: `Kubus dengan 3 sisi cat selalu berada di pojok (titik sudut). Ada 8 sudut.`
+      },
+      {
+        id: 48,
+        text: "Kubus 3×3×3 di atas, kubus kecil dengan 1 sisi berwarna berjumlah ...",
+        options: ["6", "12", "24", "30", "54"],
+        correctIndex: 0,
+        explanation: `Pusat tiap sisi (face center). Ada 6 sisi x 1 pusat = 6.`
+      },
+      {
+        id: 49,
+        text: "Pola bangun: lingkaran, lingkaran, persegi, berulang. Bangun ke-10?",
+        options: ["Lingkaran", "Persegi", "Segitiga", "Trapesium", "Elips"],
+        correctIndex: 0,
+        explanation: `Pola 3: L, L, P. 10 mod 3 = 1. Urutan ke-1 adalah Lingkaran.`
+      },
+      {
+        id: 50,
+        text: "Diagonal ruang pada balok berjumlah ...",
+        options: ["2", "3", "4", "6", "8"],
+        correctIndex: 2,
+        explanation: `Balok memiliki 4 diagonal ruang.`
+      },
+      {
+        id: 51,
+        text: "Jika sebuah bentuk dicerminkan pada sumbu vertikal, yang terjadi ...",
+        options: ["Atas-bawah bertukar", "Kanan-kiri bertukar", "Ukuran berkurang", "Menjadi lingkaran", "Hilang"],
+        correctIndex: 1,
+        explanation: `Cermin vertikal membalik posisi kanan dan kiri.`
+      },
+      {
+        id: 52,
+        text: "Jika sebuah jam menunjukkan pukul 12.00, lalu jarum pendek diputar 180°, menunjuk ke angka ...",
+        options: ["3", "6", "9", "12", "1"],
+        correctIndex: 1,
+        explanation: `180 derajat adalah setengah lingkaran. Dari 12 menjadi 6.`
+      },
+      {
+        id: 53,
+        text: "Jarak terpendek dari titik A ke B jika bergerak 6 unit timur dan 8 unit utara adalah ...",
+        options: ["10", "12", "14", "16", "18"],
+        correctIndex: 0,
+        explanation: `Pythagoras: √(6² + 8²) = √(36+64) = √100 = 10.`
+      },
+      {
+        id: 54,
+        text: "Pola angka pada lantai: 1, 1, 2, 3, 5, 8, ... berikutnya",
+        options: ["10", "11", "12", "13", "15"],
+        correctIndex: 3,
+        explanation: `Deret Fibonacci (jumlah dua angka sebelumnya): 5 + 8 = 13.`
+      },
+      {
+        id: 55,
+        text: "Sebuah persegi diputar 90°, hasilnya ...",
+        options: ["Berubah jadi persegi panjang", "Sama persis", "Menjadi segitiga", "Ukuran berubah", "Tidak dapat ditentukan"],
+        correctIndex: 1,
+        explanation: `Persegi memiliki simetri putar 90 derajat, bentuknya akan terlihat sama persis.`
+      },
+      {
+        id: 56,
+        text: "Banyaknya rusuk pada prisma segitiga adalah ...",
+        options: ["6", "7", "8", "9", "10"],
+        correctIndex: 3,
+        explanation: `Alas 3, Atas 3, Tegak 3 = 9 rusuk.`
+      },
+      {
+        id: 57,
+        text: "Banyaknya sisi pada prisma segitiga adalah ...",
+        options: ["4", "5", "6", "7", "8"],
+        correctIndex: 1,
+        explanation: `2 sisi segitiga (alas & tutup) + 3 sisi tegak = 5 sisi.`
+      },
+      {
+        id: 58,
+        text: "Pola arah: Utara, Timur, Utara, Timur, ... arah ke-9",
+        options: ["Utara", "Timur", "Selatan", "Barat", "Tenggara"],
+        correctIndex: 0,
+        explanation: `Ganjil = Utara, Genap = Timur. 9 adalah ganjil.`
+      },
+      {
+        id: 59,
+        text: "Jika kertas dilipat dua, lalu dilipat dua lagi (jadi 4 lapis) dan dilubangi 1 titik. Saat dibuka, jumlah lubang ...",
+        options: ["2", "3", "4", "6", "8"],
+        correctIndex: 2,
+        explanation: `4 lapis kertas tembus 1 lubang = 4 lubang.`
+      },
+      {
+        id: 60,
+        text: "Bentuk segi tujuh memiliki jumlah sisi ...",
+        options: ["5", "6", "7", "8", "9"],
+        correctIndex: 2,
+        explanation: `Namanya segi tujuh, sisinya ada 7.`
+      },
+
+      /* D. VERBAL & BAHASA INGGRIS (61–80) */
+      {
+        id: 61,
+        text: "Sinonim “konsisten” adalah ...",
+        options: ["Stabil", "Acak", "Bimbang", "Lalai", "Berubah"],
+        correctIndex: 0,
+        explanation: `Konsisten bermakna tetap, ajeg, atau stabil.`
+      },
+      {
+        id: 62,
+        text: "Antonim “akurat” adalah ...",
+        options: ["Tepat", "Detail", "Keliru", "Benar", "Sistematis"],
+        correctIndex: 2,
+        explanation: `Akurat berarti tepat/benar. Lawannya adalah keliru.`
+      },
+      {
+        id: 63,
+        text: "Analogi: “Pilot : Pesawat = Masinis : ...”",
+        options: ["Kapal", "Kereta", "Bus", "Truk", "Sepeda"],
+        correctIndex: 1,
+        explanation: `Pilot mengemudikan pesawat, Masinis mengemudikan kereta api.`
+      },
+      {
+        id: 64,
+        text: "Analogi: “Buku : Membaca = Musik : ...”",
+        options: ["Melihat", "Menulis", "Mendengar", "Menyimpan", "Menghitung"],
+        correctIndex: 2,
+        explanation: `Buku dinikmati dengan membaca, musik dinikmati dengan mendengar.`
+      },
+      {
+        id: 65,
+        text: "Kata baku dari “aktifitas” adalah ...",
+        options: ["Aktivitas", "Aktifitas", "Aktifity", "Aktif", "Akvititas"],
+        correctIndex: 0,
+        explanation: `Kata baku yang benar adalah "Aktivitas" (menggunakan v).`
+      },
+      {
+        id: 66,
+        text: "Kalimat efektif adalah ...",
+        options: ["Para peserta-peserta hadir tepat waktu.", "Laporan ini dibuat oleh saya sendiri.", "Karena hujan maka sebab itu rapat ditunda.", "Peserta hadir tepat waktu.", "Rapat itu diadakan pada hari Senin kemarin."],
+        correctIndex: 3,
+        explanation: `Kalimat D paling ringkas, jelas, dan tidak boros kata.`
+      },
+      {
+        id: 67,
+        text: "Pilihan kata paling tepat: “Mohon ___ data terbaru untuk evaluasi.”",
+        options: ["kirimkan", "buangkan", "hilangkan", "habiskan", "kacaukan"],
+        correctIndex: 0,
+        explanation: `Konteks kalimat bisnis/formal meminta data.`
+      },
+      {
+        id: 68,
+        text: "“Rapat koordinasi akan dilaksanakan pukul 09.00. ___, harap hadir 10 menit lebih awal.”",
+        options: ["Namun", "Oleh karena itu", "Padahal", "Atau", "Sedangkan"],
+        correctIndex: 1,
+        explanation: `Konjungsi kausalitas/imbauan.`
+      },
+      {
+        id: 69,
+        text: "Sinonim “prioritas” adalah ...",
+        options: ["Tambahan", "Utama", "Sampingan", "Lambat", "Remeh"],
+        correctIndex: 1,
+        explanation: `Prioritas adalah sesuatu yang diutamakan.`
+      },
+      {
+        id: 70,
+        text: "Antonim “manual” adalah ...",
+        options: ["Otomatis", "Sederhana", "Cepat", "Nyata", "Ringan"],
+        correctIndex: 0,
+        explanation: `Manual (tangan/manusia) lawannya Otomatis (mesin).`
+      },
+      {
+        id: 71,
+        text: "Choose the correct option: “She ___ to the office every day.”",
+        options: ["go", "goes", "going", "gone", "to go"],
+        correctIndex: 1,
+        explanation: `Simple present tense (every day) + Subjek Tunggal (She) menggunakan verb-s/es.`
+      },
+      {
+        id: 72,
+        text: "“We ___ the presentation last week.”",
+        options: ["prepare", "prepares", "prepared", "preparing", "to prepare"],
+        correctIndex: 2,
+        explanation: `Past tense (last week) menggunakan V2 (prepared).`
+      },
+      {
+        id: 73,
+        text: "The synonym of “important” is ...",
+        options: ["trivial", "crucial", "useless", "minor", "weak"],
+        correctIndex: 1,
+        explanation: `Important = Crucial (penting/krusial).`
+      },
+      {
+        id: 74,
+        text: "The opposite of “efficient” is ...",
+        options: ["effective", "productive", "wasteful", "careful", "useful"],
+        correctIndex: 2,
+        explanation: `Efficient (hemat) lawannya Wasteful (boros).`
+      },
+      {
+        id: 75,
+        text: "“Please ___ me the updated file.”",
+        options: ["sending", "sent", "send", "sends", "to sending"],
+        correctIndex: 2,
+        explanation: `Imperative sentence (kalimat perintah) menggunakan V1 (base form).`
+      },
+      {
+        id: 76,
+        text: "“This report is ___ than the previous one.”",
+        options: ["good", "better", "best", "well", "more best"],
+        correctIndex: 1,
+        explanation: `Comparative degree (perbandingan) dari good adalah better.`
+      },
+      {
+        id: 77,
+        text: "“I have ___ the email.”",
+        options: ["send", "sends", "sent", "sending", "to send"],
+        correctIndex: 2,
+        explanation: `Present Perfect (have + V3). V3 dari send adalah sent.`
+      },
+      {
+        id: 78,
+        text: "“The meeting will start ___ 10 a.m.”",
+        options: ["in", "on", "at", "to", "for"],
+        correctIndex: 2,
+        explanation: `Preposisi waktu untuk jam yang spesifik adalah "at".`
+      },
+      {
+        id: 79,
+        text: "“Could you ___ the schedule?”",
+        options: ["confirm", "confirmed", "confirming", "confirmation", "confirms"],
+        correctIndex: 0,
+        explanation: `Modal verb (could) diikuti V1 murni.`
+      },
+      {
+        id: 80,
+        text: "The correct phrase is ...",
+        options: ["attached in this email", "attached on this email", "attached to this email", "attach to this email", "attaching this email"],
+        correctIndex: 2,
+        explanation: `Pasangan kata (collocation) yang benar adalah "attached to".`
+      },
+
+      /* E. MS OFFICE & EMAIL (81–100) */
+      {
+        id: 81,
+        text: "Shortcut italic di Word adalah ...",
+        options: ["Ctrl+B", "Ctrl+I", "Ctrl+U", "Ctrl+P", "Ctrl+S"],
+        correctIndex: 1,
+        explanation: `Ctrl+I = Italic (miring).`
+      },
+      {
+        id: 82,
+        text: "Shortcut underline di Word adalah ...",
+        options: ["Ctrl+U", "Ctrl+L", "Ctrl+R", "Ctrl+E", "Ctrl+T"],
+        correctIndex: 0,
+        explanation: `Ctrl+U = Underline (garis bawah).`
+      },
+      {
+        id: 83,
+        text: "Fungsi Excel untuk menghitung jumlah data numerik adalah ...",
+        options: ["SUM", "COUNT", "AVERAGE", "MAX", "MIN"],
+        correctIndex: 1,
+        explanation: `COUNT digunakan untuk menghitung banyaknya sel yang berisi angka (data numerik). SUM untuk menjumlahkan nilainya.`
+      },
+      {
+        id: 84,
+        text: "Fungsi Excel untuk mencari nilai terbesar adalah ...",
+        options: ["MIN", "MAX", "SUM", "IF", "LEFT"],
+        correctIndex: 1,
+        explanation: `MAX = Maximum value.`
+      },
+      {
+        id: 85,
+        text: "Rumus untuk menggabungkan teks di Excel (cara modern) adalah ...",
+        options: ["=MERGE()", "=JOIN()", "=CONCAT()", "=SUMTEXT()", "=TEXTADD()"],
+        correctIndex: 2,
+        explanation: `CONCAT atau CONCATENATE digunakan untuk menggabung teks.`
+      },
+      {
+        id: 86,
+        text: "Shortcut membuka file di Office adalah ...",
+        options: ["Ctrl+N", "Ctrl+O", "Ctrl+S", "Ctrl+F", "Ctrl+P"],
+        correctIndex: 1,
+        explanation: `Ctrl+O = Open.`
+      },
+      {
+        id: 87,
+        text: "Fitur PowerPoint untuk menyamakan tampilan semua slide adalah ...",
+        options: ["Slide Sorter", "Notes", "Slide Master", "Animation Pane", "Review"],
+        correctIndex: 2,
+        explanation: `Slide Master mengontrol template dasar seluruh slide.`
+      },
+      {
+        id: 88,
+        text: "Mail Merge di Word digunakan untuk ...",
+        options: ["Membuat grafik", "Membuat surat massal personalisasi", "Menghapus format", "Membuat tabel pivot", "Mengubah PDF ke Word"],
+        correctIndex: 1,
+        explanation: `Mail Merge (surat massal) untuk membuat banyak dokumen dengan identitas berbeda secara otomatis.`
+      },
+      {
+        id: 89,
+        text: "Fungsi “Freeze Panes” pada Excel untuk ...",
+        options: ["Menghapus baris", "Mengunci tampilan baris/kolom tertentu saat scroll", "Mengurutkan data", "Mencetak cepat", "Membuat grafik"],
+        correctIndex: 1,
+        explanation: `Freeze Panes membekukan baris/kolom agar tetap terlihat saat digulir.`
+      },
+      {
+        id: 90,
+        text: "Format file Excel modern adalah ...",
+        options: [".xls", ".xlsx", ".docx", ".ppt", ".pdf"],
+        correctIndex: 1,
+        explanation: `.xlsx adalah standar format Excel modern (sejak 2007).`
+      },
+      {
+        id: 91,
+        text: "Jika ingin menjumlahkan dengan kriteria di Excel, fungsi yang tepat ...",
+        options: ["SUM", "SUMIF", "COUNT", "IF", "VLOOKUP"],
+        correctIndex: 1,
+        explanation: `SUMIF = Sum If (Jumlahkan Jika memenuhi syarat).`
+      },
+      {
+        id: 92,
+        text: "“Reply All” pada email berarti ...",
+        options: ["Balas ke pengirim saja", "Balas ke semua penerima di To dan Cc", "Kirim ulang email", "Hapus email", "Arsipkan email"],
+        correctIndex: 1,
+        explanation: `Reply All membalas kepada pengirim utama dan semua orang yang di-Cc.`
+      },
+      {
+        id: 93,
+        text: "Kolom Bcc digunakan untuk ...",
+        options: ["Penerima utama", "Tembusan terlihat", "Tembusan tersembunyi", "Subjek", "Lampiran"],
+        correctIndex: 2,
+        explanation: `Bcc (Blind Carbon Copy) = penerima tersembunyi.`
+      },
+      {
+        id: 94,
+        text: "Praktik subjek email yang baik adalah ...",
+        options: ["Kosong", "“Penting!!!”", "Ringkas dan spesifik isi", "Hanya emoji", "Huruf acak"],
+        correctIndex: 2,
+        explanation: `Subjek harus jelas agar penerima tahu isinya.`
+      },
+      {
+        id: 95,
+        text: "Folder email untuk pesan yang dianggap berbahaya biasanya ...",
+        options: ["Draft", "Sent", "Spam/Junk", "Archive", "Outbox"],
+        correctIndex: 2,
+        explanation: `Spam atau Junk folder.`
+      },
+      {
+        id: 96,
+        text: "Shortcut mencari teks (Find) di Office adalah ...",
+        options: ["Ctrl+H", "Ctrl+G", "Ctrl+F", "Ctrl+M", "Ctrl+Q"],
+        correctIndex: 2,
+        explanation: `Ctrl+F = Find.`
+      },
+      {
+        id: 97,
+        text: "Ctrl+H di Word umumnya untuk ...",
+        options: ["Save", "Replace", "Print", "Bold", "Undo"],
+        correctIndex: 1,
+        explanation: `Ctrl+H membuka dialog Find & Replace.`
+      },
+      {
+        id: 98,
+        text: "Fungsi “PivotTable” digunakan untuk ...",
+        options: ["Menulis surat", "Meringkas dan menganalisis data", "Membuat animasi", "Mengirim email", "Mengubah font"],
+        correctIndex: 1,
+        explanation: `PivotTable adalah fitur analisis data yang powerful.`
+      },
+      {
+        id: 99,
+        text: "Tanda lampiran pada email biasanya berbentuk ikon ...",
+        options: ["Bintang", "Kunci", "Paperclip", "Kalender", "Petir"],
+        correctIndex: 2,
+        explanation: `Ikon klip kertas (paperclip) menandakan attachment.`
+      },
+      {
+        id: 100,
+        text: "Penutup email formal yang tepat adalah ...",
+        options: ["Oke ya", "Thanks banget", "Hormat saya,", "Bye", "Kapan-kapan"],
+        correctIndex: 2,
+        explanation: `Penutup formal standar Indonesia.`
+      }
+    ];
+
+    const totalQuestions = questions.length;
+    const answers = new Array(totalQuestions).fill(null);
+    let currentIndex = 0;
+
+    const questionTitle = document.getElementById("questionTitle");
+    const questionText = document.getElementById("questionText");
+    const optionsList = document.getElementById("optionsList");
+    const questionGrid = document.getElementById("questionGrid");
+    const watermark = document.getElementById("watermark");
+
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const startOverlay = document.getElementById("startOverlay");
+    const startBtn = document.getElementById("startBtn");
+
+    const summaryOverlay = document.getElementById("summaryOverlay");
+    const summaryScore = document.getElementById("summaryScore");
+    const summaryCorrect = document.getElementById("summaryCorrect");
+    const summaryWrong = document.getElementById("summaryWrong");
+    const summaryEmpty = document.getElementById("summaryEmpty");
+    const summaryNote = document.getElementById("summaryNote");
+    const summarySectionStats = document.getElementById("summarySectionStats");
+    const summaryPrintBtn = document.getElementById("summaryPrintBtn");
+    const summaryCloseBtn = document.getElementById("summaryCloseBtn");
+    const reviewBtn = document.getElementById("reviewBtn");
+
+    const resultOverlay = document.getElementById("resultOverlay");
+    const resultScore = document.getElementById("resultScore");
+    const resultSummary = document.getElementById("resultSummary");
+    const resultContent = document.getElementById("resultContent");
+    const printResultBtn = document.getElementById("printResultBtn");
+    const closeResultBtn = document.getElementById("closeResultBtn");
+
+    const timerEl = document.getElementById("timer");
+    let remainingSeconds = 60 * 60; // 60 menit
+    let timerInterval = null;
+
+    const choiceLetters = ["A", "B", "C", "D", "E"];
+
+    function renderQuestionNumbers() {
+      questionGrid.innerHTML = "";
+      for (let i = 0; i < totalQuestions; i++) {
+        const btn = document.createElement("div");
+        btn.className = "question-number";
+        btn.textContent = i + 1;
+        btn.dataset.index = i;
+        btn.addEventListener("click", () => {
+          goToQuestion(i);
+        });
+        questionGrid.appendChild(btn);
+      }
+    }
+
+    function updateQuestionGridState() {
+      const nodes = questionGrid.querySelectorAll(".question-number");
+      nodes.forEach((node, i) => {
+        node.classList.remove("active");
+        node.classList.toggle("answered", answers[i] !== null);
+        if (i === currentIndex) node.classList.add("active");
+      });
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+
+      questionTitle.textContent = "Soal #" + q.id;
+      questionText.textContent = q.text;
+      watermark.textContent = q.id.toString().padStart(2, "0");
+
+      optionsList.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const optionId = `q${q.id}_opt${idx}`;
+        const wrapper = document.createElement("label");
+        wrapper.className = "option-item";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "q" + q.id;
+        input.id = optionId;
+        input.value = idx;
+        if (answers[currentIndex] === idx) input.checked = true;
+
+        input.addEventListener("change", () => {
+          answers[currentIndex] = idx;
+          updateQuestionGridState();
+        });
+
+        const span = document.createElement("span");
+        span.className = "option-label";
+        span.textContent = choiceLetters[idx] + ". " + opt;
+
+        wrapper.appendChild(input);
+        wrapper.appendChild(span);
+        optionsList.appendChild(wrapper);
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === totalQuestions - 1;
+
+      updateQuestionGridState();
+    }
+
+    function goToQuestion(index) {
+      currentIndex = index;
+      renderQuestion();
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < totalQuestions - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    /* ------------ TIMER ------------ */
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const hh = String(h).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      const ss = String(s).padStart(2, "0");
+      return `${hh} : ${mm} : ${ss}`;
+    }
+
+    function updateTimerDisplay() {
+      timerEl.textContent = formatTime(remainingSeconds);
+    }
+
+    function tick() {
+      remainingSeconds--;
+      if (remainingSeconds <= 0) {
+        remainingSeconds = 0;
+        updateTimerDisplay();
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        alert("Waktu ujian telah habis. Rekap hasil dan pembahasan akan ditampilkan.");
+        showResults(true);
+      } else {
+        updateTimerDisplay();
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      updateTimerDisplay();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    /* ------------ PERHITUNGAN & GRAFIK ------------ */
+
+    const sectionDefs = [{
+        name: "Numerik",
+        startId: 1,
+        endId: 20
+      },
+      {
+        name: "Penalaran",
+        startId: 21,
+        endId: 40
+      },
+      {
+        name: "Spasial",
+        startId: 41,
+        endId: 60
+      },
+      {
+        name: "Verbal & Inggris",
+        startId: 61,
+        endId: 80
+      },
+      {
+        name: "Ms Office & Email",
+        startId: 81,
+        endId: 100
+      }
+    ];
+
+    const barColors = ["#42a5f5", "#66bb6a", "#ffca28", "#ab47bc", "#ef5350"];
+
+    function computeSectionStats() {
+      const stats = sectionDefs.map(sec => ({
+        name: sec.name,
+        total: sec.endId - sec.startId + 1,
+        correct: 0
+      }));
+
+      questions.forEach((q, qIdx) => {
+        const ans = answers[qIdx];
+        const isCorrect = ans !== null && ans === q.correctIndex;
+        if (!isCorrect) return;
+
+        const secIndex = sectionDefs.findIndex(
+          sec => q.id >= sec.startId && q.id <= sec.endId
+        );
+        if (secIndex >= 0) {
+          stats[secIndex].correct++;
+        }
+      });
+
+      return stats;
+    }
+
+    function renderSectionBars(stats) {
+      summarySectionStats.innerHTML = "";
+      stats.forEach((sec, idx) => {
+        const row = document.createElement("div");
+        row.className = "section-bar-row";
+
+        const label = document.createElement("div");
+        label.className = "section-bar-label";
+        label.textContent = sec.name;
+
+        const track = document.createElement("div");
+        track.className = "section-bar-track";
+
+        const fill = document.createElement("div");
+        fill.className = "section-bar-fill";
+        const pct = sec.total > 0 ? Math.round((sec.correct / sec.total) * 100) : 0;
+        fill.style.width = pct + "%";
+        fill.style.background = barColors[idx % barColors.length];
+
+        track.appendChild(fill);
+
+        const value = document.createElement("div");
+        value.className = "section-bar-value";
+        value.textContent = `${sec.correct}/${sec.total} (${pct}%)`;
+
+        row.appendChild(label);
+        row.appendChild(track);
+        row.appendChild(value);
+
+        summarySectionStats.appendChild(row);
+      });
+    }
+
+    /* ------------ HASIL & PEMBAHASAN ------------ */
+    function showResults(autoSubmit = false) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      let correct = 0;
+      let wrong = 0;
+      let empty = 0;
+
+      questions.forEach((q, idx) => {
+        const ans = answers[idx];
+        if (ans === null) {
+          empty++;
+        } else if (ans === q.correctIndex) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+
+      const score = Math.round((correct / totalQuestions) * 100);
+
+      // --- RINGKASAN (SKOR & GRAFIK) ---
+      summaryScore.textContent = `${score}`;
+      summaryCorrect.textContent = correct;
+      summaryWrong.textContent = wrong;
+      summaryEmpty.textContent = empty;
+      summaryNote.textContent = autoSubmit ?
+        "Ujian berakhir karena waktu habis." :
+        "Ujian telah disubmit.";
+
+      const sectionStats = computeSectionStats();
+      renderSectionBars(sectionStats);
+
+      // --- DETAIL (REVIEW SOAL) ---
+      resultScore.textContent = `${correct} / ${totalQuestions}`;
+      resultSummary.textContent =
+        `Benar: ${correct}, Salah: ${wrong}, Kosong: ${empty}.` +
+        (autoSubmit ? " (Ujian berakhir karena waktu habis)" : "");
+
+      resultContent.innerHTML = "";
+      questions.forEach((q, idx) => {
+        const userAns = answers[idx];
+        const isEmpty = userAns === null;
+        const isCorrect = !isEmpty && userAns === q.correctIndex;
+
+        const div = document.createElement("div");
+        div.className = "result-question";
+
+        const header = document.createElement("div");
+        header.className = "result-header";
+
+        const title = document.createElement("strong");
+        title.textContent = `Soal #${q.id}`;
+
+        const badge = document.createElement("span");
+        badge.classList.add("badge");
+        if (isEmpty) {
+          badge.classList.add("empty");
+          badge.textContent = "Kosong";
+        } else if (isCorrect) {
+          badge.classList.add("correct");
+          badge.textContent = "Benar";
+        } else {
+          badge.classList.add("wrong");
+          badge.textContent = "Salah";
+        }
+
+        header.appendChild(title);
+        header.appendChild(badge);
+
+        const textP = document.createElement("p");
+        textP.textContent = q.text;
+
+        const ul = document.createElement("ul");
+        ul.className = "result-options";
+        q.options.forEach((opt, oIdx) => {
+          const li = document.createElement("li");
+          let label = `${choiceLetters[oIdx]}. ${opt}`;
+          if (oIdx === q.correctIndex) {
+            label += " (kunci)";
+            li.classList.add("answer-highlight");
+          }
+          li.textContent = label;
+          ul.appendChild(li);
+        });
+
+        const yourAnsP = document.createElement("p");
+        const yourLabel = isEmpty ?
+          "Kosong" :
+          `${choiceLetters[userAns]}. ${q.options[userAns]}`;
+        yourAnsP.innerHTML = `<strong>Jawaban Anda:</strong> ${yourLabel}`;
+
+        const correctAnsP = document.createElement("p");
+        correctAnsP.innerHTML = `<strong>Jawaban Benar:</strong> ${choiceLetters[q.correctIndex]}. ${q.options[q.correctIndex]}`;
+
+        const expP = document.createElement("p");
+        // Ganti newline jadi <br> agar tampil rapi di HTML
+        const cleanExplanation = q.explanation.replace(/\n/g, "<br>");
+        expP.innerHTML = `<strong>Penjelasan:</strong> ${cleanExplanation}`;
+
+        div.appendChild(header);
+        div.appendChild(textP);
+        div.appendChild(ul);
+        div.appendChild(yourAnsP);
+        div.appendChild(correctAnsP);
+        div.appendChild(expP);
+
+        resultContent.appendChild(div);
+      });
+
+      // tampilkan ringkasan
+      summaryOverlay.classList.remove("hidden");
+    }
+
+    submitBtn.addEventListener("click", () => {
+      const confirmSubmit = confirm(
+        "Apakah kamu yakin ingin mengakhiri ujian?"
+      );
+      if (!confirmSubmit) return;
+      showResults(false);
+    });
+
+    // tombol di ringkasan
+    reviewBtn.addEventListener("click", () => {
+      summaryOverlay.classList.add("hidden");
+      resultOverlay.classList.remove("hidden");
+    });
+
+    summaryPrintBtn.addEventListener("click", () => {
+      window.print();
+    });
+
+    summaryCloseBtn.addEventListener("click", () => {
+      summaryOverlay.classList.add("hidden");
+    });
+
+    // tombol di overlay detail
+    printResultBtn.addEventListener("click", () => {
+      window.print();
+    });
+
+    closeResultBtn.addEventListener("click", () => {
+      resultOverlay.classList.add("hidden");
+    });
+
+    /* ------------ START OVERLAY ------------ */
+    startBtn.addEventListener("click", () => {
+      startOverlay.classList.add("hidden");
+      startTimer();
+    });
+
+    /* INIT */
+    updateTimerDisplay();
+    renderQuestionNumbers();
+    renderQuestion();
+
+  </script>
+
+  </script>
+</body>
+</html>

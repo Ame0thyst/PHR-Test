@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int              @id @default(autoincrement())
+  email            String           @unique
+  name             String
+  role             String           @default("PARTICIPANT") // "ADMIN", "PARTICIPANT"
+  examStatus       String           @default("NOT_STARTED") // "NOT_STARTED", "IN_PROGRESS", "COMPLETED"
+  sessionToken     String?          @db.VarChar(500)
+  examStartDate    DateTime?
+  examEndDate      DateTime?
+  tabViolations    Int              @default(0)
+  finalScore       Float?           // Scaled score from 0 to 100
+  examType         String           @default("PHR")
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  answers          UserAnswer[]
+  snapshots        WebcamSnapshot[]
+}
+
+model Question {
+  id           Int          @id @default(autoincrement())
+  text         String       @db.Text
+  options      Json         // Store array of options: e.g. ["A", "B", "C", "D", "E"]
+  correctIndex Int
+  explanation  String       @db.Text
+  category     String       // e.g. "Numerik", "Penalaran", "Spasial", "Verbal", "Office"
+  examType     String       @default("PHR")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  userAnswers  UserAnswer[]
+}
+
+model UserAnswer {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId    Int
+  question      Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedIndex Int      // Index chosen by user (0-4)
+  savedAt       DateTime @default(now())
+
+  @@unique([userId, questionId])
+}
+
+model WebcamSnapshot {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  imagePath  String   @db.VarChar(500) // File system path or public URL
+  capturedAt DateTime @default(now())
+}
+
+model Exam {
+  id                Int      @id @default(autoincrement())
+  code              String   @unique
+  name              String
+  duration          Int      @default(60)
+  passingGrade      Float    @default(65.0)
+  categories        String   @db.Text
+  title             String?
+  subtitle          String?
+  logoColors        String?
+  instructionsTitle String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
